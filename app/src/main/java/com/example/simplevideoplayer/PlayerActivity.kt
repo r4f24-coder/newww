@@ -30,7 +30,7 @@ class PlayerActivity : Activity() {
         hideSystemUi()
     }
 
-    override fun onStart() {
+override fun onStart() {
     super.onStart()
     val uri = intent?.data ?: return finish()
     val factory = DefaultRenderersFactory(this).setEnableDecoderFallback(true)
@@ -56,6 +56,7 @@ class PlayerActivity : Activity() {
         p.playWhenReady = playWhenReady
         p.prepare()
     }
+}
 
     override fun onStop() {
         super.onStop()
