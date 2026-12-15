@@ -7,6 +7,12 @@ import android.view.WindowManager
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import android.widget.Toast
+import androidx.media3.common.C
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.Tracks
+import androidx.media3.exoplayer.DefaultRenderersFactory
 
 class PlayerActivity : Activity() {
 
@@ -25,15 +31,30 @@ class PlayerActivity : Activity() {
     }
 
     override fun onStart() {
-        super.onStart()
-        val uri = intent?.data ?: return finish()
-        player = ExoPlayer.Builder(this).build().also { p ->
-            playerView.player = p
-            p.setMediaItem(MediaItem.fromUri(uri))
-            p.seekTo(position)
-            p.playWhenReady = playWhenReady
-            p.prepare()
-        }
+    super.onStart()
+    val uri = intent?.data ?: return finish()
+    val factory = DefaultRenderersFactory(this).setEnableDecoderFallback(true)
+    player = ExoPlayer.Builder(this, factory).build().also { p ->
+        playerView.player = p
+        p.addListener(object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) {
+                Toast.makeText(this@PlayerActivity, "Error: ${error.errorCodeName}", Toast.LENGTH_LONG).show()
+            }
+            override fun onTracksChanged(tracks: Tracks) {
+                val v = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_VIDEO }
+                if (v != null && !v.isSupported) {
+                    Toast.makeText(
+                        this@PlayerActivity,
+                        "Format video tidak didukung: ${v.getTrackFormat(0).sampleMimeType}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        })
+        p.setMediaItem(MediaItem.fromUri(uri))
+        p.seekTo(position)
+        p.playWhenReady = playWhenReady
+        p.prepare()
     }
 
     override fun onStop() {
